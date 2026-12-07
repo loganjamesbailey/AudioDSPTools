@@ -56,8 +56,9 @@ DSP_SAMPLE** recursive_linear_filter::Base::Process(DSP_SAMPLE** inputs, const s
         outputStart = outputDegree - 1;
       for (auto i = 1; i < outputDegree; i++)
         out += this->mOutputCoefficients[i] * this->mOutputHistory[c][(outputStart + i) % outputDegree];
-      // Prevent a NaN from jamming the filter!
-      if (std::isnan(out))
+      // Prevent a NaN or an infinity from jamming the filter. isnan() leaves
+      // infinities in the recursive history, and every later sample stays non-finite.
+      if (!std::isfinite(out))
         out = 0.0;
       // Store the output!
       if (outputDegree >= 1)

@@ -41,6 +41,11 @@ void dsp::ResampleCubic(const std::vector<T>& inputs, const double originalSampl
   if (tOutputStart < 0.0)
     throw std::runtime_error("Starting time must be non-negative");
 
+  // An empty input makes `inputs.size() - 1` wrap (size_t) and the loop below
+  // indexes off the buffer. Fewer than two points have no interior span.
+  if (inputs.size() < 2)
+    return;
+
   // Time increment for each sample in the original audio file
   const double timeIncrement = 1.0 / originalSampleRate;
 

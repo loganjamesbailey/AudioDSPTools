@@ -38,7 +38,9 @@ private:
   dsp::wav::LoadReturnCode mWavState;
   // Keep a copy of the raw audio that was loaded so that it can be resampled
   std::vector<float> mRawAudio;
-  double mRawAudioSampleRate;
+  // Zero until a WAV header or IRData supplies a rate. Leaving this
+  // uninitialized made GetData() return a garbage rate when Load failed.
+  double mRawAudioSampleRate = 0.0;
   // Resampled to the required sample rate.
   std::vector<float> mResampled;
   double mSampleRate;

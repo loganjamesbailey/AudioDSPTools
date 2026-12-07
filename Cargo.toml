@@ -1,0 +1,10 @@
+[package]
+name = "audio_dsp_tools"
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Rust port of the AudioDSPTools recursive linear filter core and cubic resampler"
+readme = "PORT.md"
+
+[dependencies]

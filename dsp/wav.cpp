@@ -79,21 +79,21 @@ bool idIsNotJunk(char* id)
 
 int ReadInt(std::ifstream& file)
 {
-  int value;
+  int value = 0;
   file.read(reinterpret_cast<char*>(&value), 4);
   return value;
 }
 
 short ReadShort(std::ifstream& file)
 {
-  short value;
+  short value = 0;
   file.read(reinterpret_cast<char*>(&value), 2);
   return value;
 }
 
 unsigned short ReadUnsignedShort(std::ifstream& file)
 {
-  unsigned short value;
+  unsigned short value = 0;
   file.read(reinterpret_cast<char*>(&value), 2);
   return value;
 }
@@ -437,7 +437,7 @@ void dsp::wav::_LoadSamples24(std::ifstream& wavFile, const int chunkSize, std::
 int dsp::wav::_ReadSigned24BitInt(std::ifstream& stream)
 {
   // Read the three bytes of the 24-bit integer.
-  std::uint8_t bytes[3];
+  std::uint8_t bytes[3] = {0, 0, 0};
   stream.read(reinterpret_cast<char*>(bytes), 3);
 
   // Combine the three bytes into a single integer using bit shifting and
@@ -472,8 +472,10 @@ void dsp::wav::_LoadSamples32FixedPoint(std::ifstream& wavFile, const int chunkS
   // Read the samples from the file into the array
   wavFile.read(reinterpret_cast<char*>(tmp.data()), chunkSize);
 
-  // Copy into the return array
-  const float scale = 1.0 / ((double)(1 << 31)); // 2^31 for 32-bit fixed point
+  // Copy into the return array.
+  // 2^31 does not fit in a signed 32-bit int. `1 << 31` evaluates to INT_MIN
+  // here, and dividing by that flips the sign of every sample.
+  const float scale = 1.0f / 2147483648.0f;
   samples.resize(tmp.size());
   for (auto i = 0; i < samples.size(); i++)
     samples[i] = scale * ((float)tmp[i]);

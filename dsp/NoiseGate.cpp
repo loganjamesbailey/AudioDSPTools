@@ -35,6 +35,11 @@ double signum(const double val)
 
 DSP_SAMPLE** dsp::noise_gate::Trigger::Process(DSP_SAMPLE** inputs, const size_t numChannels, const size_t numFrames)
 {
+  // The constructor leaves mSampleRate at 0. Dividing by it produces
+  // non-finite attack, hold, and gain-reduction rates.
+  if (!(this->mSampleRate > 0.0) || !std::isfinite(this->mSampleRate))
+    throw std::runtime_error("Noise gate sample rate must be positive and finite");
+
   this->_PrepareBuffers(numChannels, numFrames);
 
   // A bunch of numbers we'll use a few times.
@@ -159,13 +164,18 @@ DSP_SAMPLE** dsp::noise_gate::Gain::Process(DSP_SAMPLE** inputs, const size_t nu
        << " were provided.";
     throw std::runtime_error(ss.str());
   }
-  if ((this->mGainReductionDB.size() == 0) && (numFrames > 0))
+  if (this->mGainReductionDB.empty())
   {
-    std::stringstream ss;
-    ss << "No channels expected by gain module, yet " << numFrames << " were provided?";
-    throw std::runtime_error(ss.str());
+    if (numFrames > 0)
+    {
+      std::stringstream ss;
+      ss << "No channels expected by gain module, yet " << numFrames << " were provided?";
+      throw std::runtime_error(ss.str());
+    }
+    // size == 0 and numFrames == 0 used to fall through into mGainReductionDB[0].
+    return this->_GetPointers();
   }
-  else if (this->mGainReductionDB[0].size() != numFrames)
+  if (this->mGainReductionDB[0].size() != numFrames)
   {
     std::stringstream ss;
     ss << "Gain module expected to operate on " << this->mGainReductionDB[0].size() << "frames, but " << numFrames

@@ -5,6 +5,8 @@
 //  Created by Steven Atkinson on 12/30/22.
 //
 
+#include <iostream>
+
 #include "Resample.h"
 #include "wav.h"
 
@@ -18,8 +20,9 @@ dsp::ImpulseResponse::ImpulseResponse(const char* fileName, const double sampleR
   this->mWavState = dsp::wav::Load(fileName, this->mRawAudio, this->mRawAudioSampleRate);
   if (this->mWavState != dsp::wav::LoadReturnCode::SUCCESS)
   {
-    std::stringstream ss;
-    ss << "Failed to load IR at " << fileName << std::endl;
+    // The load status is kept on mWavState. Previously the message was written
+    // into a temporary stream and discarded, so the failure was silent.
+    std::cerr << "Failed to load IR at " << fileName << std::endl;
   }
   else
     // Set the weights based on the raw audio.
@@ -73,6 +76,14 @@ void dsp::ImpulseResponse::_SetWeights()
   }
   // Simple implementation w/ no resample...
   const size_t irLength = std::min(this->mResampled.size(), this->mMaxLength);
+  // `irLength - 1` wraps when the IR is empty and the next Process allocates
+  // a history buffer of size SIZE_MAX.
+  if (irLength == 0)
+  {
+    this->mWeight.resize(0);
+    this->mHistoryRequired = 0;
+    return;
+  }
   this->mWeight.resize(irLength);
   // Gain reduction.
   // https://github.com/sdatkinson/NeuralAmpModelerPlugin/issues/100#issuecomment-1455273839
