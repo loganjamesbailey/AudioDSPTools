@@ -1,9 +1,10 @@
 # Rust port
 
 Partial port of nebulaaudio/AudioDSPTools onto the branch `rust-port`.
-`main` and `dev` are unchanged. No pull request was opened. Nothing was
-pushed to GitHub, and the GitHub repository was not deleted, archived, or
-rewritten. The license was not changed.
+`main` and `dev` are unchanged. No pull request was opened. The license was
+not changed. The GitHub repository was not deleted, archived, or rewritten.
+The push itself went to Origin. Because mirror detach failed first, that
+still-inbound mirror also created `rust-port` on GitHub at the same commit.
 
 ## Facts
 
@@ -16,7 +17,9 @@ rewritten. The license was not changed.
 | default branch | `main` | VERIFIED |
 | visibility | private | VERIFIED |
 | mirror before this branch | inbound from GitHub | VERIFIED |
-| mirror detach | Failed. `origin repo mirror detach -R nebulaaudio/AudioDSPTools --yes` returned: "Your Origin token is not scoped for nebulaaudio/AudioDSPTools. This is a limit on the token, not on your account's access to the repository." A follow-up repository read still reported `mirror.status = inbound` and `visibility = private`. `rust-port` is pushed anyway. Nothing is synced toward GitHub. | VERIFIED |
+| mirror detach | Failed. `origin repo mirror detach -R nebulaaudio/AudioDSPTools --yes` returned: "Your Origin token is not scoped for nebulaaudio/AudioDSPTools. This is a limit on the token, not on your account's access to the repository." A follow-up repository read still reported `mirror.status = inbound` and `visibility = private`. | VERIFIED |
+| origin push | `rust-port` was pushed to Origin with a regular `git push` (no force). `main` on Origin is still `0827c6c2fc0deced568536142ea86f189e0b98a1`. | VERIFIED |
+| github side effect | Detach had already failed, and the still-inbound mirror published `rust-port` on `loganjamesbailey/AudioDSPTools` at the same commit. No pull request was opened. `main` and `dev` on GitHub were not moved. The GitHub branch was not deleted or rewritten: those are also GitHub writes. No sync command toward GitHub was run. | VERIFIED |
 
 ## What was ported
 
@@ -66,4 +69,6 @@ Run from the repository root. The C++ tools target was not rebuilt: `Dependencie
 
 ## Not done
 
-No deploy, DNS change, or spend. The repository was not made public. GitHub was not modified.
+No deploy, DNS change, or spend. The repository was not made public.
+No GitHub pull request, delete, archive, or history rewrite was performed.
+The inbound mirror did create the `rust-port` branch on GitHub; see the facts table.
